@@ -1,0 +1,100 @@
+
+import java.util.*;
+
+class Solution {
+
+    static final long MOD1 = 1_000_000_007L;
+    static final long MOD2 = 1_000_000_009L;
+    static final long BASE = 911382323L;
+
+    long[] pow1, pow2;
+    long[] prefix1, prefix2;
+
+    public int smallestUniqueSubarray(int[] nums) {
+
+        int n = nums.length;
+
+        pow1 = new long[n + 1];
+        pow2 = new long[n + 1];
+
+        prefix1 = new long[n + 1];
+        prefix2 = new long[n + 1];
+
+        // Precompute powers and prefix hashes
+        pow1[0] = 1;
+        pow2[0] = 1;
+
+        for (int i = 1; i <= n; i++) {
+
+            pow1[i] = (pow1[i - 1] * BASE) % MOD1;
+            pow2[i] = (pow2[i - 1] * BASE) % MOD2;
+
+            prefix1[i] =
+                (prefix1[i - 1] * BASE + nums[i - 1]) % MOD1;
+
+            prefix2[i] =
+                (prefix2[i - 1] * BASE + nums[i - 1]) % MOD2;
+        }
+
+        // Binary Search
+        int low = 1;
+        int high = n;
+        int ans = n;
+
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            if (check(mid, n)) {
+
+                ans = mid;
+                high = mid - 1;
+
+            } else {
+
+                low = mid + 1;
+            }
+        }
+
+        return ans;
+    }
+
+    // Check whether a unique subarray of length len exists
+    private boolean check(int len, int n) {
+
+        HashMap<Long, Integer> map = new HashMap<>();
+
+        int uniqueCount = 0;
+
+        for (int i = 0; i + len <= n; i++) {
+
+            long h1 = (
+                prefix1[i + len] -
+                (prefix1[i] * pow1[len]) % MOD1 +
+                MOD1
+            ) % MOD1;
+
+            long h2 = (
+                prefix2[i + len] -
+                (prefix2[i] * pow2[len]) % MOD2 +
+                MOD2
+            ) % MOD2;
+
+            // Combine both hashes
+            long hash = h1 * MOD2 + h2;
+
+            int oldCount = map.getOrDefault(hash, 0);
+
+            if (oldCount == 0) {
+                uniqueCount++;
+            } 
+            else if (oldCount == 1) {
+                uniqueCount--;
+            }
+
+            map.put(hash, oldCount + 1);
+        }
+
+        return uniqueCount > 0;
+    }
+}
