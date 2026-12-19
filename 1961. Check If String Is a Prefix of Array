@@ -1,0 +1,30 @@
+
+class Solution {
+    public boolean isPrefixString(String s, String[] words) {
+
+        int indx = 0;
+
+        for (String str : words) {
+
+            int n = str.length();
+
+            if (indx + n > s.length()) {
+                return false;
+            }
+
+            String curr = s.substring(indx, indx + n);
+
+            if (!str.equals(curr)) {
+                return false;
+            }
+
+            indx += n;
+
+            if (indx == s.length()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
